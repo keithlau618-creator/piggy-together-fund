@@ -20,3 +20,12 @@
 .fab:hover{box-shadow:0 8px 0 #f5d7cd,0 15px 22px #dca8a54a}
 .fab:active{box-shadow:0 3px 0 #f5d7cd}
 .action-button,.fab{font-family:inherit;font-weight:900;letter-spacing:.01em}
+.topbar{position:relative}
+.top-actions{margin-left:auto}
+.month-picker{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;white-space:nowrap}
+.topbar{position:static;flex-wrap:nowrap;gap:8px;margin-bottom:12px}
+.brand{flex:1 1 auto}
+.top-actions{display:flex;width:auto;margin-left:auto}
+.month-row{display:flex;justify-content:center;margin:0 0 14px}
+.month-picker{position:relative;left:auto;top:auto;transform:none;margin:0;white-space:nowrap}
+@media(max-width:440px){.brand-sub{max-width:190px}.sync-pill{padding:9px 10px}}
