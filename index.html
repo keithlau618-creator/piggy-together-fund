@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fff0ec">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="main.png" type="image/png">
+  <link rel="apple-touch-icon" href="main.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+  <title>一起用 · 共同基金</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <section class="splash" id="splash" aria-label="猪猪一起花开场动画">
+    <div class="splash-decor decor-heart">♡</div><div class="splash-decor decor-star">✦</div><div class="splash-decor decor-coin">RM</div>
+    <div class="splash-card">
+      <div class="splash-mascot"><span class="mascot-glow"></span><img src="main.png" alt="Lulu Pig 骑着滑板车"></div>
+      <div class="splash-copy"><span class="splash-kicker">LULU PIG BUDDY FUND</span><h1>猪猪一起花</h1><p>两只猪猪，一起稳稳花</p></div>
+      <button class="splash-enter" id="enterApp"><span>进入账本</span><span class="enter-arrow">→</span></button>
+      <button class="splash-skip" id="skipSplash">跳过动画</button>
+    </div>
+    <div class="splash-foot">一起记清楚 · 一起不超支</div>
+  </section>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark" aria-label="Lulu Pig"><img src="main.png" alt="你提供的 Lulu Pig 图标"></div><div><div class="brand-name">猪猪一起花</div><div class="brand-sub">两只猪猪的共同基金 · 一起记，不超支啦</div></div></div>
+      <div class="top-actions"><button class="sync-pill" id="syncButton"><span class="sync-light"></span><span id="syncLabel">连接同步</span></button><button class="month-picker" id="monthPicker" aria-label="选择月份"><span id="monthLabel"></span><span class="chevron">⌄</span><input id="monthInput" type="month" aria-label="选择月份"></button></div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-top"><span class="eyebrow">本月可用余额</span><span class="live-dot">共同基金</span></div>
+      <div class="balance" id="balance">RM 0.00</div>
+      <div class="hero-foot"><span id="balanceCaption">记录投入和共同开销，余额自动结转</span><button class="text-button light" id="addMoney">＋ 记录投入</button></div>
+      <div class="hero-rule"></div>
+      <div class="hero-stats"><div><span>本月预算</span><strong id="budgetTotal">RM 1,960</strong></div><div><span>本月已花</span><strong id="spentTotal">RM 0</strong></div><div><span>预算剩余</span><strong id="remainingBudget">RM 1,960</strong></div></div>
+    </section>
+
+    <section class="contribution-strip">
+      <div><span class="eyebrow">下月建议投入</span><div class="contribution-value" id="suggestedContribution">RM 1,960 <small>合计</small></div><div class="hint" id="contributionHint">按 RM1,960 月预算，扣除预计结转余额</div></div>
+      <button class="icon-button" id="settingsButton" aria-label="设置预算">⚙</button>
+    </section>
+
+    <section class="section-head"><div><span class="eyebrow">本月计划</span><h2>共同开销</h2></div><span class="section-note">已花 / 预算</span></section>
+    <section class="category-list" id="categoryList"></section>
+
+    <section class="section-head transactions-head"><div><span class="eyebrow">最近记录</span><h2>每一笔都看得见</h2></div><button class="text-button" id="seeAll">查看全部</button></section>
+    <section class="transactions" id="transactions"></section>
+
+    <button class="fab" id="addExpense"><span>＋</span> 记一笔共同开销</button>
+    <footer>你们的共同基金 · 金额以 RM 计算</footer>
+  </main>
+
+  <dialog id="expenseDialog" class="modal">
+    <form method="dialog" id="expenseForm">
+      <div class="modal-heading"><div><span class="eyebrow">共同基金</span><h2>记录一笔开销</h2></div><button class="close" value="cancel" aria-label="关闭">×</button></div>
+      <label>金额（RM）<input id="expenseAmount" type="number" min="0.01" step="0.01" placeholder="0.00" required></label>
+      <label>类别<select id="expenseCategory"></select></label>
+      <label>日期<input id="expenseDate" type="date" required></label>
+      <label>由谁付款<select id="expensePayer"><option>共同基金</option><option>我先垫付</option><option>女朋友先垫付</option></select></label>
+      <label>备注（可选）<input id="expenseNote" type="text" placeholder="例如：周末采购"></label>
+      <button class="primary-button" value="default">保存开销</button>
+    </form>
+  </dialog>
+
+  <dialog id="incomeDialog" class="modal">
+    <form method="dialog" id="incomeForm">
+      <div class="modal-heading"><div><span class="eyebrow">共同基金</span><h2>记录投入</h2></div><button class="close" value="cancel" aria-label="关闭">×</button></div>
+      <label>金额（RM）<input id="incomeAmount" type="number" min="0.01" step="0.01" placeholder="例如 980" required></label>
+      <label>由谁投入<select id="incomePayer"><option>我</option><option>女朋友</option></select></label>
+      <label>日期<input id="incomeDate" type="date" required></label>
+      <button class="primary-button" value="default">保存投入</button>
+    </form>
+  </dialog>
+
+  <dialog id="settingsDialog" class="modal">
+    <form method="dialog" id="settingsForm">
+      <div class="modal-heading"><div><span class="eyebrow">每月计划</span><h2>预算设置</h2></div><button class="close" value="cancel" aria-label="关闭">×</button></div>
+      <div id="budgetFields" class="budget-fields"></div>
+      <div class="settings-total">月预算合计 <strong id="settingsTotal">RM 1,960</strong></div>
+      <button class="primary-button" value="default">保存预算</button>
+    </form>
+  </dialog>
+
+  <dialog id="syncDialog" class="modal">
+    <form method="dialog" id="syncForm">
+      <div class="modal-heading"><div><span class="eyebrow">两部手机共享</span><h2>连接共同账本</h2></div><button class="close" value="cancel" aria-label="关闭">×</button></div>
+      <p class="sync-explain">连接后，每笔更改会马上同步；另一部手机开着页面时会实时收到更新。</p>
+      <label>云端项目 URL<input id="syncUrl" type="url" placeholder="https://your-project.supabase.co" required></label>
+      <label>公开 anon key<input id="syncKey" type="password" placeholder="粘贴 Supabase anon key" required></label>
+      <label>共同账本邮箱<input id="syncEmail" type="email" placeholder="两部手机使用同一个登录" required></label>
+      <label>密码<input id="syncPassword" type="password" required></label>
+      <button class="primary-button" value="default">连接并同步</button>
+      <button class="text-button sync-disconnect" type="button" id="disconnectSync">断开同步</button>
+    </form>
+  </dialog>
+
+  <dialog id="warningDialog" class="modal warning-dialog">
+    <form method="dialog">
+      <div class="warning-badge">!</div>
+      <span class="eyebrow">预算小提醒</span>
+      <h2>这笔可能超出计划</h2>
+      <p id="warningMessage" class="warning-message"></p>
+      <div class="warning-actions"><button class="soft-button" value="cancel">回去看看</button><button class="primary-button" value="continue">仍然记录</button></div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"><span class="toast-check">✓</span><span id="toastMessage">已保存</span></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="sync.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "一起用 · 共同基金账本",
+  "short_name": "一起用",
+  "description": "一起记录共同基金的投入、预算与开销",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fffaf2",
+  "theme_color": "#fff0ec",
+  "icons": [
+    { "src": "main.png", "sizes": "240x240", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
