@@ -19,3 +19,4 @@
 .fab{background:linear-gradient(135deg,#f4b4b8,#ec9ca9 60%,#f5bac0);color:#593e45;border-color:#e9a6ae;box-shadow:0 6px 0 #f5d7cd,0 12px 22px #dca8a53b}
 .fab:hover{box-shadow:0 8px 0 #f5d7cd,0 15px 22px #dca8a54a}
 .fab:active{box-shadow:0 3px 0 #f5d7cd}
+.action-button,.fab{font-family:inherit;font-weight:900;letter-spacing:.01em}
