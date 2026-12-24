@@ -133,8 +133,22 @@ function addTransaction(type, amount, category, payer, date, note = '') {
 }
 
 document.getElementById('monthInput').addEventListener('change', e => { if (e.target.value) { selectedMonth = e.target.value; render(); } });
-document.getElementById('addExpense').addEventListener('click', () => { document.getElementById('expenseDate').value = transactionDate(); document.getElementById('expenseDialog').showModal(); });
-document.getElementById('addMoney').addEventListener('click', () => { document.getElementById('incomeDate').value = transactionDate(); document.getElementById('incomeDialog').showModal(); });
+document.getElementById('addExpense').addEventListener('click', event => {
+  event.preventDefault();
+  const dialog = document.getElementById('expenseDialog');
+  if (dialog.open) return;
+  document.getElementById('expenseDate').value = transactionDate();
+  dialog.showModal();
+  requestAnimationFrame(() => document.getElementById('expenseAmount').focus({ preventScroll: true }));
+});
+document.getElementById('addMoney').addEventListener('click', event => {
+  event.preventDefault();
+  const dialog = document.getElementById('incomeDialog');
+  if (dialog.open) return;
+  document.getElementById('incomeDate').value = transactionDate();
+  dialog.showModal();
+  requestAnimationFrame(() => document.getElementById('incomeAmount').focus({ preventScroll: true }));
+});
 document.getElementById('settingsButton').addEventListener('click', openSettings);
 document.getElementById('seeAll').addEventListener('click', () => { showAllTransactions = !showAllTransactions; render(); });
 document.getElementById('syncButton').addEventListener('click', () => {

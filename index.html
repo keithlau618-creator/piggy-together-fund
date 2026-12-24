@@ -35,7 +35,7 @@
     <section class="hero">
       <div class="hero-top"><span class="eyebrow">本月可用余额</span><span class="live-dot">共同基金</span></div>
       <div class="balance" id="balance">RM 0.00</div>
-      <div class="hero-foot"><span id="balanceCaption">记录投入和共同开销，余额自动结转</span><button class="text-button light" id="addMoney">＋ 记录投入</button></div>
+      <div class="hero-foot"><span id="balanceCaption">记录投入和共同开销，余额自动结转</span><button class="action-button action-button-yellow" id="addMoney" type="button">＋ 记录投入</button></div>
       <div class="hero-rule"></div>
       <div class="hero-stats"><div><span>本月预算</span><strong id="budgetTotal">RM 1,960</strong></div><div><span>本月已花</span><strong id="spentTotal">RM 0</strong></div><div><span>预算剩余</span><strong id="remainingBudget">RM 1,960</strong></div></div>
     </section>
@@ -48,16 +48,18 @@
     <section class="section-head"><div><span class="eyebrow">本月计划</span><h2>共同开销</h2></div><span class="section-note">已花 / 预算</span></section>
     <section class="category-list" id="categoryList"></section>
 
-    <section class="section-head transactions-head"><div><span class="eyebrow">最近记录</span><h2>每一笔都看得见</h2></div><button class="text-button" id="seeAll">查看全部</button></section>
-    <section class="transactions" id="transactions"></section>
+    <section class="records-section" aria-label="共同基金最近记录">
+      <section class="section-head transactions-head"><div><span class="eyebrow">共同基金流水</span><h2>最近记录</h2></div><button class="text-button" id="seeAll">查看全部</button></section>
+      <section class="transactions" id="transactions"></section>
+    </section>
 
-    <button class="fab" id="addExpense"><span>＋</span> 记一笔共同开销</button>
+    <button class="fab" id="addExpense" type="button" aria-haspopup="dialog"><span>＋</span> 记一笔共同开销</button>
     <footer>你们的共同基金 · 金额以 RM 计算</footer>
   </main>
 
   <dialog id="expenseDialog" class="modal">
     <form method="dialog" id="expenseForm">
-      <div class="modal-heading"><div><span class="eyebrow">共同基金</span><h2>记录一笔开销</h2></div><button class="close" value="cancel" aria-label="关闭">×</button></div>
+      <div class="modal-heading"><div><span class="eyebrow">共同基金</span><h2>记录一笔开销</h2></div><button class="close" type="submit" formnovalidate value="cancel" aria-label="关闭">×</button></div>
       <label>金额（RM）<input id="expenseAmount" type="number" min="0.01" step="0.01" placeholder="0.00" required></label>
       <label>类别<select id="expenseCategory"></select></label>
       <label>日期<input id="expenseDate" type="date" required></label>
@@ -69,9 +71,9 @@
 
   <dialog id="incomeDialog" class="modal">
     <form method="dialog" id="incomeForm">
-      <div class="modal-heading"><div><span class="eyebrow">共同基金</span><h2>记录投入</h2></div><button class="close" value="cancel" aria-label="关闭">×</button></div>
+      <div class="modal-heading"><div><span class="eyebrow">共同基金</span><h2>记录投入</h2></div><button class="close" type="submit" formnovalidate value="cancel" aria-label="关闭">×</button></div>
       <label>金额（RM）<input id="incomeAmount" type="number" min="0.01" step="0.01" placeholder="例如 980" required></label>
-      <label>由谁投入<select id="incomePayer"><option>我</option><option>女朋友</option></select></label>
+      <label>由谁投入<select id="incomePayer"><option>Keith</option><option>Evelyn</option></select></label>
       <label>日期<input id="incomeDate" type="date" required></label>
       <button class="primary-button" value="default">保存投入</button>
     </form>
@@ -79,7 +81,7 @@
 
   <dialog id="settingsDialog" class="modal">
     <form method="dialog" id="settingsForm">
-      <div class="modal-heading"><div><span class="eyebrow">每月计划</span><h2>预算设置</h2></div><button class="close" value="cancel" aria-label="关闭">×</button></div>
+      <div class="modal-heading"><div><span class="eyebrow">每月计划</span><h2>预算设置</h2></div><button class="close" type="submit" formnovalidate value="cancel" aria-label="关闭">×</button></div>
       <div id="budgetFields" class="budget-fields"></div>
       <div class="settings-total">月预算合计 <strong id="settingsTotal">RM 1,960</strong></div>
       <button class="primary-button" value="default">保存预算</button>
@@ -88,7 +90,7 @@
 
   <dialog id="syncDialog" class="modal">
     <form method="dialog" id="syncForm">
-      <div class="modal-heading"><div><span class="eyebrow">两部手机共享</span><h2>连接共同账本</h2></div><button class="close" value="cancel" aria-label="关闭">×</button></div>
+      <div class="modal-heading"><div><span class="eyebrow">两部手机共享</span><h2>连接共同账本</h2></div><button class="close" type="submit" formnovalidate value="cancel" aria-label="关闭">×</button></div>
       <p class="sync-explain">连接后，每笔更改会马上同步；另一部手机开着页面时会实时收到更新。</p>
       <label>云端项目 URL<input id="syncUrl" type="url" placeholder="https://your-project.supabase.co" required></label>
       <label>公开 anon key<input id="syncKey" type="password" placeholder="粘贴 Supabase anon key" required></label>
