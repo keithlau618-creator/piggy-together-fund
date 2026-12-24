@@ -13,3 +13,9 @@
 .fab:hover{box-shadow:0 8px 0 #dcb84f,0 15px 22px #aa824b3d}.fab:active{box-shadow:0 3px 0 #dcb84f}
 .records-section{margin-top:29px;padding:16px 14px 14px;border:1px solid #f0dfad;border-radius:24px;background:linear-gradient(145deg,#fff8dc,#fff2e7);box-shadow:0 5px 0 #f4e8c8,0 12px 24px #b5996d12}
 .transactions-head{margin:0 2px 12px}.records-section .transactions{border-color:#efe4c8;background:#fffdf8;box-shadow:0 3px 0 #f5eddb}.records-section .section-head h2{color:#665138}
+.action-button{border-color:#f7e9b9;background:#fff7d9;color:#6c5940;box-shadow:0 4px 0 #f7edcf,0 7px 14px #b5996d1a}
+.action-button:hover{filter:none;box-shadow:0 6px 0 #f7edcf,0 10px 16px #b5996d24}
+.action-button:active{box-shadow:0 2px 0 #f7edcf}
+.fab{background:linear-gradient(135deg,#f4b4b8,#ec9ca9 60%,#f5bac0);color:#593e45;border-color:#e9a6ae;box-shadow:0 6px 0 #f5d7cd,0 12px 22px #dca8a53b}
+.fab:hover{box-shadow:0 8px 0 #f5d7cd,0 15px 22px #dca8a54a}
+.fab:active{box-shadow:0 3px 0 #f5d7cd}
