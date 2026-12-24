@@ -140,7 +140,9 @@ document.getElementById('seeAll').addEventListener('click', () => { showAllTrans
 document.getElementById('syncButton').addEventListener('click', () => {
   try {
     const saved = JSON.parse(localStorage.getItem('yi-qi-yong-sync-config-v1') || 'null');
-    if (saved) { document.getElementById('syncUrl').value = saved.url || ''; document.getElementById('syncKey').value = saved.anonKey || ''; document.getElementById('syncEmail').value = saved.email || ''; }
+    document.getElementById('syncUrl').value = saved?.url || window.FundSync.defaults.url;
+    document.getElementById('syncKey').value = saved?.anonKey || window.FundSync.defaults.anonKey;
+    document.getElementById('syncEmail').value = saved?.email || '';
   } catch (_) {}
   document.getElementById('syncDialog').showModal();
 });
@@ -234,6 +236,25 @@ window.FundSync.setCallbacks({
   }
 });
 window.FundSync.restore(state).catch(() => window.FundSync.status('同步暂时离线', false));
+window.FundSync.prepareRecovery().then(result => {
+  if (result.recovery) document.getElementById('recoveryDialog').showModal();
+  else if (result.invalid) document.getElementById('recoveryErrorDialog').showModal();
+}).catch(() => document.getElementById('recoveryErrorDialog').showModal());
+document.getElementById('recoveryForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  const password = document.getElementById('recoveryPassword').value;
+  const confirm = document.getElementById('recoveryPasswordConfirm').value;
+  if (password !== confirm) return alert('两次输入的密码不一样，请再检查一次。');
+  const button = event.submitter;
+  button.disabled = true; button.textContent = '正在更新…';
+  try {
+    await window.FundSync.updatePassword(password);
+    document.getElementById('recoveryDialog').close();
+    showToast('密码更新好了');
+  } catch (error) {
+    alert(`更新失败：${error.message || error}`);
+  } finally { button.disabled = false; button.textContent = '更新密码'; }
+});
 window.addEventListener('fund-sync-state', event => {
   const remote = event.detail;
   if (!remote || !Array.isArray(remote.categories) || !Array.isArray(remote.transactions)) return;

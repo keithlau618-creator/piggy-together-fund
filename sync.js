@@ -1,5 +1,9 @@
 (function () {
   const STORAGE_KEY = 'yi-qi-yong-sync-config-v1';
+  const DEFAULT_CONFIG = {
+    url: 'https://qtvbiuipbogdokxfmxrc.supabase.co',
+    anonKey: 'sb_publishable_rsprrOUiU4c9H6kKdAVJ1Q_HnnMJK-B'
+  };
   let client = null;
   let session = null;
   let channel = null;
@@ -9,7 +13,7 @@
   let onStatus = () => {};
 
   function readConfig() {
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (_) { return null; }
+    try { return { ...DEFAULT_CONFIG, ...(JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {}) }; } catch (_) { return DEFAULT_CONFIG; }
   }
   function status(text, connected = false) { onStatus(text, connected); }
   function createClient(url, anonKey) {
@@ -92,5 +96,22 @@
     localStorage.removeItem(STORAGE_KEY);
     status('尚未连接', false);
   }
-  window.FundSync = { connect, restore, push, disconnect, status, setCallbacks(callbacks) { onRemoteState = callbacks.onRemoteState || onRemoteState; onStatus = callbacks.onStatus || onStatus; } };
+  async function prepareRecovery() {
+    const params = new URLSearchParams(location.hash.replace(/^#/, ''));
+    if (params.get('error') || params.get('error_code')) return { invalid: true };
+    if (params.get('type') !== 'recovery' || !params.get('access_token') || !params.get('refresh_token')) return { recovery: false };
+    config = readConfig();
+    client = createClient(config.url, config.anonKey);
+    const { data, error } = await client.auth.setSession({ access_token: params.get('access_token'), refresh_token: params.get('refresh_token') });
+    if (error) return { invalid: true };
+    session = data.session;
+    return { recovery: true };
+  }
+  async function updatePassword(password) {
+    if (!client || !session) throw new Error('重设会话已失效，请重新发送邮件。');
+    const { error } = await client.auth.updateUser({ password });
+    if (error) throw error;
+    history.replaceState(null, '', `${location.pathname}${location.search}`);
+  }
+  window.FundSync = { connect, restore, push, disconnect, status, prepareRecovery, updatePassword, defaults: DEFAULT_CONFIG, setCallbacks(callbacks) { onRemoteState = callbacks.onRemoteState || onRemoteState; onStatus = callbacks.onStatus || onStatus; } };
 })();
