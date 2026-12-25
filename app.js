@@ -1,10 +1,10 @@
 const DEFAULT_BUDGETS = [
-  { name: 'Groceries', budget: 0, icon: '🥬' },
-  { name: '外出吃饭', budget: 0, icon: '🍜' },
-  { name: '租金', budget: 0, icon: '🏠' },
-  { name: '冷气', budget: 0, icon: '❄️' },
-  { name: 'Entertainment', budget: 0, icon: '🎟️' },
-  { name: '车油', budget: 0, icon: '⛽' }
+  { name: 'Groceries', budget: 280, icon: '🥬' },
+  { name: '外出吃饭', budget: 400, icon: '🍜' },
+  { name: '租金', budget: 880, icon: '🏠' },
+  { name: '冷气', budget: 50, icon: '❄️' },
+  { name: 'Entertainment', budget: 200, icon: '🎟️' },
+  { name: '车油', budget: 150, icon: '⛽' }
 ];
 const WEEKLY_TRACKED = new Set(['Groceries', '外出吃饭', 'Entertainment', '车油']);
 const KEY = 'yi-qi-yong-fund-v1';
@@ -16,9 +16,20 @@ let lastRenderedBalance = null;
 function loadState() {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY));
-    if (saved && Array.isArray(saved.transactions) && Array.isArray(saved.categories)) return saved;
+    if (saved && Array.isArray(saved.transactions) && Array.isArray(saved.categories)) {
+      const updated = applyDefaultBudgetsIfBlank(saved);
+      if (updated !== saved) localStorage.setItem(KEY, JSON.stringify(updated));
+      return updated;
+    }
   } catch (_) {}
   return { categories: DEFAULT_BUDGETS.map(x => ({ ...x })), transactions: [] };
+}
+function applyDefaultBudgetsIfBlank(source) {
+  if (!Array.isArray(source?.categories) || source.categories.some(category => Number(category.budget) > 0)) return source;
+  return { ...source, categories: source.categories.map(category => {
+    const defaultCategory = DEFAULT_BUDGETS.find(item => item.name === category.name);
+    return defaultCategory ? { ...category, budget: defaultCategory.budget } : category;
+  }) };
 }
 function save() { localStorage.setItem(KEY, JSON.stringify(state)); render(); window.FundSync?.push(state); }
 function money(n, decimals = 0) { return 'RM ' + Number(n || 0).toLocaleString('en-MY', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }); }
@@ -237,7 +248,6 @@ if (!sessionStorage.getItem('yi-qi-yong-splash-seen')) {
   splash.classList.add('show');
   document.querySelector('main').inert = true;
   document.getElementById('enterApp').addEventListener('click', () => { haptic(); hideSplash(); });
-  document.getElementById('skipSplash').addEventListener('click', hideSplash);
   setTimeout(hideSplash, 3200);
 } else {
   splash.hidden = true;
@@ -270,11 +280,12 @@ document.getElementById('recoveryForm').addEventListener('submit', async event =
   } finally { button.disabled = false; button.textContent = '更新密码'; }
 });
 window.addEventListener('fund-sync-state', event => {
-  const remote = event.detail;
+  const remote = applyDefaultBudgetsIfBlank(event.detail);
   if (!remote || !Array.isArray(remote.categories) || !Array.isArray(remote.transactions)) return;
   state = remote;
   localStorage.setItem(KEY, JSON.stringify(state));
   render();
+  if (remote !== event.detail) window.FundSync?.push(state);
 });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
