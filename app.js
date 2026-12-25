@@ -127,7 +127,7 @@ function render() {
     const category = state.categories.find(c => c.name === t.category);
     const icon = isIncome ? '↗' : (category?.icon || '•');
     const date = new Intl.DateTimeFormat('zh-CN', { month: 'short', day: 'numeric' }).format(new Date(`${t.date}T12:00:00`));
-    return `<div class="transaction"><div class="transaction-icon">${icon}</div><div class="transaction-info"><div class="transaction-title">${escapeHtml(t.note || (isIncome ? `${t.payer}投入` : t.category))}</div><div class="transaction-meta">${date} · ${escapeHtml(t.payer || '共同基金')}${!isIncome ? ` · ${escapeHtml(t.category)}` : ''}</div></div><div class="transaction-amount ${isIncome ? 'income' : ''}">${isIncome ? '+' : '−'}${money(amountOf(t), 2)}</div></div>`;
+    return `<div class="transaction"><div class="transaction-icon">${icon}</div><div class="transaction-info"><div class="transaction-title">${escapeHtml(t.note || (isIncome ? `${t.payer}投入` : t.category))}</div><div class="transaction-meta">${date} · ${escapeHtml(t.payer || '共同基金')}${!isIncome ? ` · ${escapeHtml(t.category)}` : ''}</div></div><div class="transaction-amount ${isIncome ? 'income' : ''}">${isIncome ? '+' : '−'}${money(amountOf(t), 2)}</div><button class="transaction-delete" type="button" data-delete-transaction="${escapeHtml(t.id)}" aria-label="删除这笔记录" title="删除这笔记录">×</button></div>`;
   }).join('') : '<div class="empty">还没有本月记录。投入或花费后，会显示在这里。</div>';
   document.getElementById('seeAll').textContent = showAllTransactions ? '收起' : '查看全部';
   document.getElementById('expenseCategory').innerHTML = state.categories.map(c => `<option>${escapeHtml(c.name)}</option>`).join('');
@@ -170,6 +170,18 @@ document.getElementById('addMoney').addEventListener('click', event => {
 });
 document.getElementById('settingsButton').addEventListener('click', openSettings);
 document.getElementById('seeAll').addEventListener('click', () => { showAllTransactions = !showAllTransactions; render(); });
+document.getElementById('transactions').addEventListener('click', event => {
+  const button = event.target.closest('[data-delete-transaction]');
+  if (!button) return;
+  const transaction = state.transactions.find(item => item.id === button.dataset.deleteTransaction);
+  if (!transaction) return;
+  const label = transaction.type === 'income' ? `${transaction.payer}投入` : `${transaction.category}开销`;
+  if (!window.confirm(`确定删除「${label}」${money(amountOf(transaction), 2)} 这笔记录吗？`)) return;
+  state.transactions = state.transactions.filter(item => item.id !== transaction.id);
+  save();
+  haptic();
+  showToast('这笔记录已删除');
+});
 document.getElementById('syncButton').addEventListener('click', () => {
   try {
     const saved = JSON.parse(localStorage.getItem('yi-qi-yong-sync-config-v1') || 'null');
