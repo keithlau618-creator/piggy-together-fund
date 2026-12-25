@@ -119,7 +119,7 @@ function render() {
       const weeklyLeft = weeklyLimit - weeklyUsed;
       weekly = ` · 本周 ${money(weeklyUsed)} / ${money(weeklyLimit, weeklyLimit % 1 ? 2 : 0)}（余 ${money(weeklyLeft, weeklyLeft % 1 ? 2 : 0)}）`;
     }
-    return `<article class="category"><div class="cat-top"><div class="cat-icon">${escapeHtml(c.icon || '•')}</div><div class="cat-main"><div class="cat-name">${escapeHtml(c.name)}</div><div class="cat-spend">${money(used)} 已使用${weekly}</div></div><div class="cat-remaining">${money(left)}<small>剩余 / ${money(c.budget)}</small></div></div><div class="bar"><span class="${left < 0 ? 'over' : ''}" style="width:${pct}%"></span></div></article>`;
+    return `<button class="category" type="button" data-expense-category="${escapeHtml(c.name)}" aria-label="记录${escapeHtml(c.name)}开销"><span class="cat-top"><span class="cat-icon">${escapeHtml(c.icon || '•')}</span><span class="cat-main"><span class="cat-name">${escapeHtml(c.name)}</span><span class="cat-spend">${money(used)} 已使用${weekly}</span></span><span class="cat-remaining">${money(left)}<small>剩余 / ${money(c.budget)}</small></span></span><span class="bar"><span class="${left < 0 ? 'over' : ''}" style="width:${pct}%"></span></span></button>`;
   }).join('');
   const items = thisMonthTransactions();
   document.getElementById('transactions').innerHTML = items.length ? (showAllTransactions ? items : items.slice(0, 8)).map(t => {
@@ -142,15 +142,23 @@ function addTransaction(type, amount, category, payer, date, note = '') {
   state.transactions.push({ id: crypto.randomUUID(), type, amount: Number(amount), category, payer, note: note.trim(), date, createdAt: Date.now() });
   save();
 }
-
-document.getElementById('monthInput').addEventListener('change', e => { if (e.target.value) { selectedMonth = e.target.value; render(); } });
-document.getElementById('addExpense').addEventListener('click', event => {
-  event.preventDefault();
+function openExpenseDialog(categoryName = '') {
   const dialog = document.getElementById('expenseDialog');
   if (dialog.open) return;
+  const categorySelect = document.getElementById('expenseCategory');
+  document.getElementById('expenseAmount').value = '';
+  document.getElementById('expenseNote').value = '';
   document.getElementById('expenseDate').value = transactionDate();
+  document.getElementById('expensePayer').selectedIndex = 0;
+  if (categoryName && state.categories.some(category => category.name === categoryName)) categorySelect.value = categoryName;
   dialog.showModal();
-  requestAnimationFrame(() => document.getElementById('expenseAmount').focus({ preventScroll: true }));
+}
+
+document.getElementById('monthInput').addEventListener('change', e => { if (e.target.value) { selectedMonth = e.target.value; render(); } });
+document.getElementById('addExpense').addEventListener('click', () => openExpenseDialog());
+document.getElementById('categoryList').addEventListener('click', event => {
+  const categoryButton = event.target.closest('[data-expense-category]');
+  if (categoryButton) openExpenseDialog(categoryButton.dataset.expenseCategory);
 });
 document.getElementById('addMoney').addEventListener('click', event => {
   event.preventDefault();
@@ -304,3 +312,4 @@ document.addEventListener('pointerdown', event => {
   button.append(wave);
   wave.addEventListener('animationend', () => wave.remove(), { once: true });
 });
+
